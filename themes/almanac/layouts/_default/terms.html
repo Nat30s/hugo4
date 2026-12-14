@@ -1,0 +1,47 @@
+{{ define "main" }}
+{{- /* Categories / Tags index: a cloud of all terms, then up to 5 posts per term with a "View all" link. */ -}}
+{{- $isTag := eq .Data.Plural "tags" -}}
+{{- $title := .Title -}}
+{{- if and (not .File) (eq .Data.Plural "category") }}{{ $title = "Categories" }}{{ end -}}
+<section class="page-header">
+  <div class="container">
+    <p class="page-eyebrow">{{ upper $title }}</p>
+    <h1 class="page-title">{{ $title }}</h1>
+    <p class="page-desc">{{ with .Description }}{{ . }}{{ else }}Browse all posts by {{ if $isTag }}topic{{ else }}section{{ end }}{{ end }}</p>
+    <div class="page-divider"></div>
+  </div>
+</section>
+<section class="tags-section">
+  <div class="container">
+    <div class="tags-cloud">
+      {{- range .Data.Terms.ByCount }}
+      <a href="{{ .Page.RelPermalink }}" class="tag-cloud-item" style="font-size: {{ math.Min (add 14 (mul .Count 2)) 28 }}px;">
+        <span class="tag-name">{{ if $isTag }}#{{ end }}{{ strings.FirstUpper .Page.Title }}</span>
+        <span class="tag-count">{{ .Count }}</span>
+      </a>
+      {{- end }}
+    </div>
+    <div class="tags-detail-list">
+      {{- range .Data.Terms.Alphabetical }}
+      <div class="tag-detail-group">
+        <h3 class="tag-detail-title">
+          <a href="{{ .Page.RelPermalink }}">{{ if $isTag }}#{{ end }}{{ strings.FirstUpper .Page.Title }}</a>
+          <span class="tag-detail-count">{{ .Count }} {{ if eq .Count 1 }}post{{ else }}posts{{ end }}</span>
+        </h3>
+        <div class="tag-detail-posts">
+          {{- range first 5 (sort .Page.Pages "Date" "desc") }}
+          <a href="{{ .RelPermalink }}" class="tag-post-item">
+            <span class="tag-post-date">{{ .Date.Format "02.01.06" }}</span>
+            <span class="tag-post-title">{{ .Title }}</span>
+          </a>
+          {{- end }}
+          {{- if gt .Count 5 }}
+          <a href="{{ .Page.RelPermalink }}" class="tag-post-more">View all {{ .Count }} posts →</a>
+          {{- end }}
+        </div>
+      </div>
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{ end }}

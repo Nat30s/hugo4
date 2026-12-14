@@ -1,0 +1,29 @@
+{{- $cover := partial "cover-url.html" . -}}
+{{- $cat := partial "category-name.html" . -}}
+{{- $excerpt := partial "excerpt.html" . -}}
+<a href="{{ .RelPermalink }}" class="post-list-item">
+  {{- with $cover }}
+  <div class="post-list-cover">
+    <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
+  </div>
+  {{- end }}
+  <div class="post-list-content">
+    <div class="post-list-meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+      {{- with $cat }}
+      <span class="dot">·</span><span class="cat">{{ . }}</span>
+      {{- end }}
+    </div>
+    <h3 class="post-list-title">{{ .Title }}</h3>
+    {{- with $excerpt }}
+    <p class="post-list-excerpt">{{ . | plainify | htmlUnescape | truncate 120 }}</p>
+    {{- end }}
+    {{- with .Params.tags }}
+    <div class="post-list-tags">
+      {{- range first 3 . }}
+      <span>#{{ . }}</span>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+</a>

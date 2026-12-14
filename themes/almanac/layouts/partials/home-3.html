@@ -1,0 +1,41 @@
+{{- /* Home 3: up to three featured posts as flat cards, then a compact Latest list. */ -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $all := sort (where site.RegularPages "Section" "in" $sections) "Date" "desc" -}}
+{{- $cfg := site.Params.home | default dict -}}
+{{- $count := int ($cfg.latestCount | default 10) -}}
+{{- $featured := first 3 (where $all "Params.featured" true) -}}
+{{- $rest := $all -}}
+{{- if $featured }}{{ $rest = complement $featured $all }}{{ end -}}
+
+{{- if $featured }}
+<section class="home-featured">
+  <div class="container">
+    <div class="section-label">
+      <span class="label-line"></span><span class="label-text">FEATURED</span><span class="label-line"></span>
+    </div>
+    <div class="hp-cards" style="--n:{{ len $featured }}">
+      {{- range $featured }}
+      {{- $cover := partial "cover-url.html" . }}
+      {{- $cat := partial "category-name.html" . }}
+      <a href="{{ .RelPermalink }}" class="hp-card{{ if not $cover }} no-cover{{ end }}">
+        {{- with $cover }}
+        <div class="hp-card-cover"><img src="{{ . }}" alt="" loading="lazy"></div>
+        {{- end }}
+        <div class="hp-card-body">
+          {{- with $cat }}
+          <span class="hp-cat">{{ upper . }}</span>
+          {{- end }}
+          <h3 class="hp-card-title">{{ .Title }}</h3>
+          {{- with partial "excerpt.html" . }}
+          <p class="hp-card-desc">{{ . }}</p>
+          {{- end }}
+          <span class="hp-read">Read more &rarr;</span>
+        </div>
+      </a>
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{ partial "home-latest-list.html" (dict "posts" $rest "count" $count) }}

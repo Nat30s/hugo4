@@ -1,0 +1,29 @@
+{{- /* Up to three related posts (Hugo's own related list: same tags). If there are none, the three newest other posts are shown instead. */ -}}
+{{- $page := . -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $pool := where site.RegularPages "Section" "in" $sections -}}
+{{- $rel := first 3 (where ($pool.Related $page) "Section" "in" $sections) -}}
+{{- if not $rel -}}
+  {{- $rel = first 3 (where (sort $pool "Date" "desc") "RelPermalink" "ne" $page.RelPermalink) -}}
+{{- end -}}
+{{- if $rel }}
+<div class="related-posts">
+  <h3 class="related-title">Related posts</h3>
+  {{- range $rel }}
+  {{- $cat := partial "category-name.html" . }}
+  <a href="{{ .RelPermalink }}" class="rel-item">
+    <div class="rel-body">
+      <div class="rel-meta">
+        {{- with $cat }}<span class="rel-cat">{{ upper . }}</span><span class="rel-dot">&middot;</span>{{ end }}
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+      </div>
+      <h4>{{ .Title }}</h4>
+      {{- with partial "excerpt.html" . }}
+      <p>{{ . }}</p>
+      {{- end }}
+    </div>
+    <span class="rel-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+  {{- end }}
+</div>
+{{- end }}

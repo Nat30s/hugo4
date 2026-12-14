@@ -1,0 +1,8 @@
+{{- /* The site's language code (e.g. "en" or "en-IN"). Hugo 0.158+ reads `locale`; older versions read `languageCode`. */ -}}
+{{- $loc := "" -}}
+{{- if ge hugo.Version "0.158.0" -}}
+  {{- $loc = site.Language.Locale -}}
+{{- else -}}
+  {{- $loc = site.LanguageCode -}}
+{{- end -}}
+{{- return ($loc | default "en") -}}

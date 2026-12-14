@@ -1,0 +1,73 @@
+{{ define "main" }}
+{{- /* Library page: search, filter and sort every post. Needs content/library.md with "layout: library". Data comes from /index.json. */ -}}
+<section class="page-header">
+  <div class="container">
+    <p class="page-eyebrow">{{ upper .Title }}</p>
+    <h1 class="page-title">{{ .Title }}</h1>
+    <p class="page-desc">{{ with .Description }}{{ . }}{{ else }}Every post in one place. Search, filter and sort.{{ end }}</p>
+    <div class="page-divider"></div>
+  </div>
+</section>
+<section class="lib" data-index="{{ "index.json" | relURL }}">
+  <div class="container">
+    <noscript><p class="lib-none">The Library needs JavaScript. You can still browse <a href="{{ with site.GetPage "/posts" }}{{ .RelPermalink }}{{ end }}">all posts</a>, <a href="{{ with site.GetPage "/category" }}{{ .RelPermalink }}{{ end }}">categories</a> and <a href="{{ with site.GetPage "/tags" }}{{ .RelPermalink }}{{ end }}">tags</a>.</p></noscript>
+    <div class="lib-bar">
+      <label class="lib-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input id="lib-q" type="search" placeholder="Search title, category, tag or author" autocomplete="off" aria-label="Search posts">
+      </label>
+      <button type="button" class="lib-btn" id="lib-filters-btn" aria-expanded="false" aria-controls="lib-panel">Filters <span class="lib-badge" id="lib-fcount" hidden>0</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="1.5,3.5 5,7 8.5,3.5"/></svg></button>
+      <button type="button" class="lib-btn ghost" id="lib-reset" hidden>Reset all</button>
+    </div>
+
+    <div class="lib-panel" id="lib-panel" hidden>
+      <div>
+        <h4>Category</h4>
+        <ul class="lib-cats" id="lib-cats"></ul>
+      </div>
+      <div>
+        <h4>Tags</h4>
+        <div class="lib-tagtools">
+          <input id="lib-tagfind" class="lib-tagfind" type="search" placeholder="Find a tag" autocomplete="off" aria-label="Find a tag">
+          <label class="lib-match"><input type="checkbox" id="lib-matchall"> Match all selected tags</label>
+        </div>
+        <div class="lib-pills" id="lib-tags"></div>
+        <button type="button" class="lib-link" id="lib-tagmore">Show all tags</button>
+      </div>
+    </div>
+
+    <div class="lib-chips" id="lib-chips" aria-live="polite"></div>
+
+    <div class="lib-meta">
+      <span id="lib-showing"></span>
+      <select class="lib-sortsel" id="lib-sortsel" aria-label="Sort posts">
+        <option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option>
+        <option value="title-asc">Title A&ndash;Z</option><option value="title-desc">Title Z&ndash;A</option>
+        <option value="category-asc">Category</option><option value="author-asc">Author</option>
+      </select>
+    </div>
+
+    <table class="lib-table" id="lib-table">
+      <thead><tr>
+        <th class="c-title" data-sort="title" aria-sort="none"><button type="button">Title</button></th>
+        <th class="c-cat" data-sort="category" aria-sort="none"><button type="button">Category</button></th>
+        <th class="c-tags"><span>Tags</span></th>
+        <th class="c-date" data-sort="date" aria-sort="descending"><button type="button">Date</button></th>
+        <th class="c-author" data-sort="author" aria-sort="none"><button type="button">Author</button></th>
+      </tr></thead>
+      <tbody id="lib-body"><tr><td class="lib-none" colspan="5">Loading posts…</td></tr></tbody>
+    </table>
+
+    <div class="lib-foot">
+      <label class="lib-size">Show <select id="lib-size"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="0">All</option></select></label>
+      <div class="lib-pager" id="lib-pager"></div>
+    </div>
+  </div>
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/library.js" | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}
