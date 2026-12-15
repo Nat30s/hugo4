@@ -1,0 +1,5 @@
+{{- /* Root-relative links get the site's sub-path; links to other sites open in a new tab. */ -}}
+{{- $dest := .Destination -}}
+{{- $external := and (or (hasPrefix $dest "http://") (hasPrefix $dest "https://")) (not (hasPrefix $dest site.BaseURL)) -}}
+{{- if and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) }}{{ $dest = strings.TrimPrefix "/" $dest | relURL }}{{ end -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>

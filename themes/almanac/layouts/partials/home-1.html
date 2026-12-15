@@ -1,0 +1,60 @@
+{{- /* Home 1: one large featured story, then the latest posts with covers and tags. */ -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $all := sort (where site.RegularPages "Section" "in" $sections) "Date" "desc" -}}
+{{- $cfg := site.Params.home | default dict -}}
+{{- $count := int ($cfg.latestCount | default 6) -}}
+
+{{- range first 1 (where $all "Params.featured" true) }}
+{{- $cover := partial "cover-url.html" . }}
+{{- $cat := partial "category-name.html" . }}
+{{- $excerpt := partial "excerpt.html" . }}
+<section class="home-featured">
+  <div class="container">
+    <div class="section-label">
+      <span class="label-line"></span>
+      <span class="label-text">FEATURED</span>
+      <span class="label-line"></span>
+    </div>
+    <a href="{{ .RelPermalink }}" class="featured-card feature-cover">
+      {{- with $cover }}
+      <div class="featured-cover">
+        <img src="{{ . }}" alt="{{ $.Title }}">
+      </div>
+      {{- end }}
+      <div class="featured-info">
+        <div class="featured-meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+          {{- with $cat }}<span class="dot">·</span><span>{{ . }}</span>{{ end }}
+        </div>
+        <h2 class="featured-title">{{ .Title }}</h2>
+        {{- with $excerpt }}
+        <p class="featured-excerpt">{{ . | plainify | htmlUnescape | truncate 160 }}</p>
+        {{- end }}
+        <span class="featured-read">Read the story →</span>
+      </div>
+    </a>
+  </div>
+</section>
+{{- end }}
+
+{{- if $all }}
+<section class="home-latest">
+  <div class="container">
+    <div class="section-label">
+      <span class="label-line"></span>
+      <span class="label-text">LATEST</span>
+      <span class="label-line"></span>
+    </div>
+    <div class="post-list">
+      {{- range first $count $all }}
+      {{ partial "post-list-item.html" . }}
+      {{- end }}
+    </div>
+    {{- with site.GetPage "/posts" }}
+    <div class="home-more">
+      <a href="{{ .RelPermalink }}" class="more-link">All posts →</a>
+    </div>
+    {{- end }}
+  </div>
+</section>
+{{- end }}

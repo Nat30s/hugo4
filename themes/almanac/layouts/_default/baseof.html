@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ partial "locale.html" . }}">
+<head>
+{{- block "head" . }}{{ partial "head.html" . }}{{ end }}
+</head>
+<body>
+{{ partial "header.html" . }}
+{{ partial "menu-overlay.html" . }}
+{{ partial "search-overlay.html" . }}
+<main class="site-main">
+{{- block "main" . }}{{ end }}
+</main>
+{{ partial "footer.html" . }}
+{{- $js := resources.Get "js/main.js" | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{- block "scripts" . }}{{ end }}
+</body>
+</html>

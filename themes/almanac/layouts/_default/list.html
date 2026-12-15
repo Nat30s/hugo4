@@ -1,0 +1,27 @@
+{{ define "head" }}
+{{- /* tells the head (canonical link) which page of the list this is */ -}}
+{{- $paginator := .Paginate (sort .Pages "Date" "desc") -}}
+{{- .Scratch.Set "pagerURL" $paginator.URL -}}
+{{ partial "head.html" . }}
+{{ end }}
+
+{{ define "main" }}
+{{- $paginator := .Paginate (sort .Pages "Date" "desc") -}}
+<section class="page-header">
+  <div class="container">
+    <p class="page-eyebrow">{{ upper .Title }}</p>
+    <h1 class="page-title">{{ .Title }}</h1>
+    <div class="page-divider"></div>
+  </div>
+</section>
+<section class="post-list-section">
+  <div class="container">
+    <div class="post-list">
+      {{- range $paginator.Pages }}
+      {{ partial "post-list-item.html" . }}
+      {{- end }}
+    </div>
+    {{ partial "pagination.html" $paginator }}
+  </div>
+</section>
+{{ end }}

@@ -1,0 +1,15 @@
+{{- /* Search index (also the data source for the Library page in stage 3). */ -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $items := slice -}}
+{{- range sort (where site.RegularPages "Section" "in" $sections) "Date" "desc" -}}
+  {{- $items = $items | append (dict
+      "title" .Title
+      "url" .RelPermalink
+      "date" (.Date.Format "2006-01-02")
+      "category" (partial "category-name.html" .)
+      "tags" (.Params.tags | default slice)
+      "author" (.Params.author | default site.Params.author | default "")
+      "description" (partial "excerpt.html" .)
+      "content" (.Plain | truncate 2000)) -}}
+{{- end -}}
+{{- $items | jsonify -}}

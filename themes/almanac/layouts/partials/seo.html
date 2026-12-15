@@ -1,0 +1,141 @@
+{{- /* SEO basics and analytics. Reads params.seo, params.verification, params.analytics and params.scripts. */ -}}
+{{- $seo := site.Params.seo | default dict -}}
+{{- $ver := site.Params.verification | default dict -}}
+{{- $an := site.Params.analytics | default dict -}}
+{{- $sc := site.Params.scripts | default dict -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $isPost := and .IsPage (in $sections .Section) -}}
+
+{{- $desc := .Description -}}
+{{- if and (not $desc) $isPost }}{{ $desc = partial "excerpt.html" . }}{{ end -}}
+{{- $desc = $desc | default site.Params.description -}}
+{{- $author := .Params.author | default site.Params.author -}}
+{{- $image := partial "social-image.html" . -}}
+{{- $title := cond .IsHome site.Title .Title -}}
+
+{{- /* Canonical address: the post's own `canonical`, else this page. Pages 2, 3... of a list point to themselves. */ -}}
+{{- $canonical := .Permalink -}}
+{{- with .Scratch.Get "pagerURL" }}
+  {{- $b := urls.Parse site.BaseURL -}}
+  {{- $canonical = printf "%s://%s%s" $b.Scheme $b.Host . -}}
+{{- end -}}
+{{- with .Params.canonical }}{{ $canonical = . }}{{ end }}
+
+{{- with $desc }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+{{- with $author }}
+<meta name="author" content="{{ . }}">
+{{- end }}
+<meta name="robots" content="{{ if or .Params.noindex (eq .Kind "404") }}noindex, follow{{ else }}index, follow, max-image-preview:large{{ end }}">
+{{- if ne .Kind "404" }}
+<link rel="canonical" href="{{ $canonical }}">
+{{- end }}
+{{- with $ver.google }}
+<meta name="google-site-verification" content="{{ . }}">
+{{- end }}
+{{- with $ver.bing }}
+<meta name="msvalidate.01" content="{{ . }}">
+{{- end }}
+
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:type" content="{{ if $isPost }}article{{ else }}website{{ end }}">
+<meta property="og:title" content="{{ $title }}">
+{{- with $desc }}
+<meta property="og:description" content="{{ . }}">
+{{- end }}
+<meta property="og:url" content="{{ $canonical }}">
+{{- with $image }}
+<meta property="og:image" content="{{ . }}">
+{{- end }}
+{{- with partial "locale.html" . }}
+  {{- if findRE `[-_][A-Za-z]{2}$` . }}
+<meta property="og:locale" content="{{ replace . "-" "_" }}">
+  {{- end }}
+{{- end }}
+{{- if $isPost }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+<meta property="article:modified_time" content="{{ (cond .Lastmod.IsZero .Date .Lastmod).Format "2006-01-02T15:04:05Z07:00" }}">
+  {{- with partial "category-name.html" . }}
+<meta property="article:section" content="{{ . }}">
+  {{- end }}
+  {{- range .Params.tags }}
+<meta property="article:tag" content="{{ . }}">
+  {{- end }}
+{{- end }}
+<meta name="twitter:card" content="{{ if $image }}summary_large_image{{ else }}summary{{ end }}">
+<meta name="twitter:title" content="{{ $title }}">
+{{- with $desc }}
+<meta name="twitter:description" content="{{ . }}">
+{{- end }}
+{{- with $image }}
+<meta name="twitter:image" content="{{ . }}">
+{{- end }}
+
+{{- /* Structured data: WebSite on the home page, Article + breadcrumbs on posts. */ -}}
+{{- if .IsHome }}
+{{- $site := dict "@context" "https://schema.org" "@type" "WebSite" "name" site.Title "url" site.Home.Permalink }}
+{{- with site.Params.description }}{{ $site = merge $site (dict "description" .) }}{{ end }}
+<script type="application/ld+json">{{ $site | jsonify | safeJS }}</script>
+{{- end }}
+{{- if $isPost }}
+  {{- $publisher := dict "@type" "Organization" "name" site.Title }}
+  {{- with partial "abs-url.html" $seo.defaultImage }}
+    {{- $publisher = merge $publisher (dict "logo" (dict "@type" "ImageObject" "url" .)) }}
+  {{- end }}
+  {{- $article := dict
+      "@context" "https://schema.org"
+      "@type" ($seo.articleType | default "NewsArticle")
+      "headline" .Title
+      "mainEntityOfPage" (dict "@type" "WebPage" "@id" $canonical)
+      "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+      "dateModified" ((cond .Lastmod.IsZero .Date .Lastmod).Format "2006-01-02T15:04:05Z07:00")
+      "publisher" $publisher }}
+  {{- with $desc }}{{ $article = merge $article (dict "description" .) }}{{ end }}
+  {{- with $image }}{{ $article = merge $article (dict "image" (slice .)) }}{{ end }}
+  {{- with $author }}
+    {{- $kind := cond (eq . site.Title) "Organization" "Person" }}
+    {{- $article = merge $article (dict "author" (dict "@type" $kind "name" .)) }}
+  {{- end }}
+  {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" site.Title "item" site.Home.Permalink) }}
+  {{- range first 1 (.GetTerms "category") }}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 2 "name" .LinkTitle "item" .Permalink) }}
+  {{- end }}
+  {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title) }}
+  {{- $bc := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $crumbs }}
+<script type="application/ld+json">{{ $article | jsonify | safeJS }}</script>
+<script type="application/ld+json">{{ $bc | jsonify | safeJS }}</script>
+{{- end }}
+
+{{- /* Analytics: live site only, skipped for visitors who send Do Not Track. */ -}}
+{{- if and hugo.IsProduction $an.provider }}
+  {{- if and (eq $an.provider "ga4") $an.ga4Id }}
+<script>
+(function () {
+  var d = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+  if (d === '1' || d === 'yes') return;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $an.ga4Id }}';
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', '{{ $an.ga4Id }}');
+})();
+</script>
+  {{- else if and (eq $an.provider "cloudflare") $an.cloudflareToken }}
+<script>
+(function () {
+  var d = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+  if (d === '1' || d === 'yes') return;
+  var s = document.createElement('script'); s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token": "{{ $an.cloudflareToken }}"}');
+  document.head.appendChild(s);
+})();
+</script>
+  {{- end }}
+{{- end }}
+
+{{- with $sc.head }}
+{{ . | safeHTML }}
+{{- end }}

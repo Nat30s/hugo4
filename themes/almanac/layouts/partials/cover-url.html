@@ -1,0 +1,11 @@
+{{- /* Returns the cover image URL of a page, or "". Full links and data: URIs are kept; /images/x.jpg paths are made sub-path safe. */ -}}
+{{- $c := .Params.cover | default "" -}}
+{{- $u := "" -}}
+{{- if $c -}}
+  {{- if or (hasPrefix $c "http://") (hasPrefix $c "https://") (hasPrefix $c "//") (hasPrefix $c "data:") -}}
+    {{- $u = $c -}}
+  {{- else -}}
+    {{- $u = strings.TrimPrefix "/" $c | relURL -}}
+  {{- end -}}
+{{- end -}}
+{{- return $u -}}

@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{- /* Posts (pages in a folder listed in params.mainSections) get the full post layout; every other page
+       (About, Contact, Privacy, Terms...) gets the simple page layout. */ -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- if in $sections .Section }}
+{{ partial "single-post.html" . }}
+{{- else }}
+{{ partial "single-page.html" . }}
+{{- end }}
+{{ end }}

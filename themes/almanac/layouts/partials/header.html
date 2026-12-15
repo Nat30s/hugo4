@@ -1,0 +1,24 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="{{ site.Home.RelPermalink }}">{{ site.Title }}.</a>
+
+    <nav class="header-nav">
+      {{- range site.Menus.main }}
+      <a href="{{ .URL }}" class="header-nav-link{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) (and (eq $.Kind "term") (eq $.Parent.RelPermalink .URL)) }} active{{ end }}">
+        <span>{{ .Name }}</span>
+      </a>
+      {{- end }}
+    </nav>
+
+    <div class="header-actions">
+      <button class="search-toggle icon-link" aria-label="Search" onclick="openSearch()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      </button>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>

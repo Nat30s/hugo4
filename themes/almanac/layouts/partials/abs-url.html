@@ -1,0 +1,8 @@
+{{- /* Takes a link or /path and returns a full https://... address (sub-path safe). Empty in, empty out. */ -}}
+{{- $u := . | default "" -}}
+{{- if $u -}}
+  {{- if not (or (hasPrefix $u "http://") (hasPrefix $u "https://")) -}}
+    {{- $u = strings.TrimPrefix "/" $u | absURL -}}
+  {{- end -}}
+{{- end -}}
+{{- return $u -}}

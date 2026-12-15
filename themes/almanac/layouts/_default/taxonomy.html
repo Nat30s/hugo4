@@ -1,0 +1,36 @@
+{{ define "head" }}
+{{- /* tells the head (canonical link) which page of the list this is */ -}}
+{{- $paginator := .Paginate (sort .Pages "Date" "desc") -}}
+{{- .Scratch.Set "pagerURL" $paginator.URL -}}
+{{ partial "head.html" . }}
+{{ end }}
+
+{{ define "main" }}
+{{- /* One category or tag: compact DD.MM.YY rows, paginated. */ -}}
+{{- $isTag := eq .Data.Plural "tags" -}}
+{{- $paginator := .Paginate (sort .Pages "Date" "desc") -}}
+<section class="page-header">
+  <div class="container">
+    <p class="page-eyebrow">{{ upper .Data.Singular }}</p>
+    <h1 class="page-title">{{ if $isTag }}#{{ end }}{{ strings.FirstUpper .Title }}</h1>
+    <p class="page-desc">{{ len .Pages }} {{ if eq (len .Pages) 1 }}post{{ else }}posts{{ end }}</p>
+    <div class="page-divider"></div>
+    <p class="page-back"><a href="{{ .Parent.RelPermalink }}">← All {{ if $isTag }}tags{{ else }}categories{{ end }}</a></p>
+  </div>
+</section>
+<section class="post-list-section">
+  <div class="container">
+    <div class="tags-detail-list">
+      <div class="tag-detail-posts">
+        {{- range $paginator.Pages }}
+        <a href="{{ .RelPermalink }}" class="tag-post-item">
+          <span class="tag-post-date">{{ .Date.Format "02.01.06" }}</span>
+          <span class="tag-post-title">{{ .Title }}</span>
+        </a>
+        {{- end }}
+      </div>
+    </div>
+    {{ partial "pagination.html" $paginator }}
+  </div>
+</section>
+{{ end }}

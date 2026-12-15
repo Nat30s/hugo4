@@ -1,0 +1,4 @@
+{{- /* Social-card image: the post's cover, else params.seo.defaultImage, else "". Returns a full address. */ -}}
+{{- $seo := site.Params.seo | default dict -}}
+{{- $img := .Params.cover | default $seo.defaultImage | default "" -}}
+{{- return (partial "abs-url.html" $img) -}}
