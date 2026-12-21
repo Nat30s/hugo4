@@ -1,0 +1,8 @@
+{{- /* Returns the post description, or the first paragraph as plain text when there is none. */ -}}
+{{- $e := .Description | default "" -}}
+{{- if not $e -}}
+  {{- with findRE `(?s)<p>.*?</p>` .Content 1 -}}
+    {{- $e = index . 0 | plainify | htmlUnescape | truncate 160 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $e -}}

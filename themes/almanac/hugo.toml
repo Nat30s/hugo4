@@ -1,0 +1,7 @@
+# Almanac_v1h - Hugo version compatibility for the theme module.
+# The theme ships plain CSS and JS and does NOT need the extended Hugo binary.
+# Tested on Hugo 0.128.0 through 0.172.0.
+[module]
+  [module.hugoVersion]
+    extended = false
+    min = "0.128.0"

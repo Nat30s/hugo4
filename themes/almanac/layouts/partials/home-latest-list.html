@@ -1,0 +1,28 @@
+{{- /* Compact "Latest" list shared by Home 2 and Home 3. Takes a dict: posts (already without the featured ones), count. */ -}}
+{{- $posts := .posts -}}
+{{- if $posts }}
+<section class="home-latest">
+  <div class="container">
+    <div class="section-label">
+      <span class="label-line"></span><span class="label-text">LATEST</span><span class="label-line"></span>
+    </div>
+    <div class="hp-list">
+      {{- range first .count $posts }}
+      {{- $cat := partial "category-name.html" . }}
+      <a href="{{ .RelPermalink }}" class="hp-row">
+        <span class="hp-row-main">
+          <span class="hp-row-title">{{ .Title }}</span>
+          {{- with $cat }}
+          <span class="hp-row-cat">{{ . }}</span>
+          {{- end }}
+        </span>
+        <time class="hp-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+      </a>
+      {{- end }}
+    </div>
+    {{- with site.GetPage "/posts" }}
+    <div class="hp-all"><a href="{{ .RelPermalink }}" class="hp-all-btn">View all posts &rarr;</a></div>
+    {{- end }}
+  </div>
+</section>
+{{- end }}

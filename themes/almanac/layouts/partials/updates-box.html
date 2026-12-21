@@ -1,0 +1,26 @@
+{{- /* Builds the Updates timeline from "## 29 Sep 2026 · Headline" headings. */ -}}
+{{- $items := slice -}}
+{{- /* .Fragments.Headings is a single root (level 0); the ## headings are its children. */ -}}
+{{- range .Fragments.Headings -}}
+  {{- range .Headings -}}
+    {{- $parts := split .Title " · " -}}
+    {{- if and (eq .Level 2) (gt (len $parts) 1) -}}
+      {{- $items = $items | append (dict "id" .ID "date" (index $parts 0) "text" (delimit (after 1 $parts) " · ")) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $items -}}
+<nav class="ub" aria-label="Updates">
+  <p class="ub-t">Updates</p>
+  <ol>
+    {{- range $items }}
+    <li>
+      <a href="#{{ .id }}">
+        <span class="d">{{ .date | safeHTML }}</span>
+        <span class="x">{{ .text | safeHTML }}</span>
+      </a>
+    </li>
+    {{- end }}
+  </ol>
+</nav>
+{{- end -}}

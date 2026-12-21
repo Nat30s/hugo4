@@ -1,0 +1,46 @@
+{{- /* Home 2: up to three featured posts as soft, rounded cards, then a compact Latest list. */ -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $all := sort (where site.RegularPages "Section" "in" $sections) "Date" "desc" -}}
+{{- $cfg := site.Params.home | default dict -}}
+{{- $count := int ($cfg.latestCount | default 10) -}}
+{{- $featured := first 3 (where $all "Params.featured" true) -}}
+{{- $rest := $all -}}
+{{- if $featured }}{{ $rest = complement $featured $all }}{{ end -}}
+
+{{- if $featured }}
+<section class="home-featured">
+  <div class="container">
+    <div class="section-label">
+      <span class="label-line"></span><span class="label-text">FEATURED</span><span class="label-line"></span>
+    </div>
+    <div class="fl-soft n{{ len $featured }}">
+      {{- range $featured }}
+      {{- $cover := partial "cover-url.html" . }}
+      {{- $cat := partial "category-name.html" . }}
+      <a href="{{ .RelPermalink }}" class="fl-card">
+        <div class="fl-ph{{ if not $cover }} no-cover{{ end }}">
+          {{- with $cover }}
+          <img src="{{ . }}" alt="" loading="lazy">
+          {{- end }}
+          {{- with $cat }}
+          <div class="fl-top"><div class="fl-chips"><span class="fl-chip">{{ . }}</span></div></div>
+          {{- end }}
+        </div>
+        <div class="fl-cbody">
+          <h3>{{ .Title }}</h3>
+          {{- with partial "excerpt.html" . }}
+          <p>{{ . }}</p>
+          {{- end }}
+          <div class="fl-cfoot">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+            <span class="fl-go" aria-hidden="true">&rarr;</span>
+          </div>
+        </div>
+      </a>
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{ partial "home-latest-list.html" (dict "posts" $rest "count" $count) }}

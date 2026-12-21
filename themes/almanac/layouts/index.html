@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{- /* params.home.style picks the home page: 1, 2 or 3. Any other value uses Home 1. */ -}}
+{{- $cfg := site.Params.home | default dict -}}
+{{- $style := int ($cfg.style | default 1) -}}
+{{- if eq $style 2 }}
+{{ partial "home-2.html" . }}
+{{- else if eq $style 3 }}
+{{ partial "home-3.html" . }}
+{{- else }}
+{{ partial "home-1.html" . }}
+{{- end }}
+{{ end }}

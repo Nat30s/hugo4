@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{- /* Archives page: every post by year and month. Needs content/archives.md with "layout: archives". */ -}}
+{{- $sections := site.Params.mainSections | default (slice "posts") -}}
+{{- $posts := sort (where site.RegularPages "Section" "in" $sections) "Date" "desc" -}}
+{{- $years := $posts.GroupByDate "2006" "desc" -}}
+<section class="page-header">
+  <div class="container">
+    <p class="page-eyebrow">{{ upper .Title }}</p>
+    <h1 class="page-title">{{ .Title }}</h1>
+    <p class="page-desc">{{ with .Description }}{{ . }}{{ else }}Browse every post by year and month.{{ end }}</p>
+    <div class="page-divider"></div>
+  </div>
+</section>
+<section class="arch">
+  {{- if $years }}
+  <div class="arch-jump">
+    {{- range $years }}<a href="#y{{ .Key }}" data-arch-jump="{{ .Key }}" class="arch-pill">{{ .Key }} <small>{{ len .Pages }}</small></a>{{ end -}}
+  </div>
+  <div class="arch-tools"><button type="button" class="arch-lnk" data-arch-all="1">Expand all</button><button type="button" class="arch-lnk" data-arch-all="0">Collapse all</button></div>
+  {{- range $yi, $y := $years }}
+  <details class="arch-year" id="y{{ $y.Key }}"{{ if eq $yi 0 }} open{{ end }}>
+    <summary>{{ $y.Key }}<span>{{ len $y.Pages }} {{ if eq (len $y.Pages) 1 }}post{{ else }}posts{{ end }}</span></summary>
+    {{- range $mi, $m := $y.Pages.GroupByDate "2006-01" "desc" }}
+    <details class="arch-month"{{ if and (eq $yi 0) (eq $mi 0) }} open{{ end }}>
+      <summary>{{ (index $m.Pages 0).Date.Format "January" }}<span>{{ len $m.Pages }} {{ if eq (len $m.Pages) 1 }}post{{ else }}posts{{ end }}</span></summary>
+      <div class="arch-rows">
+        {{- range $m.Pages }}
+        {{- $cat := partial "category-name.html" . }}
+        <a href="{{ .RelPermalink }}" class="arch-row"><span class="arch-date">{{ .Date.Format "02.01.06" }}</span><span class="arch-title">{{ .Title }}</span>{{ with $cat }}<span class="arch-cat">{{ upper . }}</span>{{ end }}</a>
+        {{- end }}
+      </div>
+    </details>
+    {{- end }}
+  </details>
+  {{- end }}
+  {{- else }}
+  <p class="search-empty" style="text-align:center">No posts yet.</p>
+  {{- end }}
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+{{- $js := resources.Get "js/archives.js" | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

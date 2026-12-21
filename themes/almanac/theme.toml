@@ -1,0 +1,16 @@
+# Almanac_v1h
+name = "Almanac"
+license = "MIT"
+min_version = "0.128.0"
+description = "A calm, editorial Hugo theme for news and running-story sites: posts with their own timeline of updates, and a searchable library of every story."
+tags = ["news", "blog", "editorial", "timeline", "minimal", "responsive"]
+features = ["updates timeline", "contents box", "text-only related posts", "three home page styles", "JSON search", "library page", "SEO and analytics", "four-column footer", "simple pages", "archives page"]
+
+[author]
+  name = "Almanac contributors"
+
+# Almanac is based on Blank Magazine (MIT License). Keep this credit.
+[original]
+  name = "Blank Magazine"
+  homepage = "https://github.com/codesign2020/blank-magazine"
+  author = "Sherlock Lau"

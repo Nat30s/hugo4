@@ -1,0 +1,29 @@
+{{- /* Takes a Hugo paginator. Shows Previous / numbers (with … for long ranges) / Next. */ -}}
+{{- $pag := . -}}
+{{- if gt $pag.TotalPages 1 }}
+<nav class="pagination" aria-label="Pagination">
+  {{- if $pag.HasPrev }}
+  <a href="{{ $pag.Prev.URL }}" class="page-prev" rel="prev">← Previous</a>
+  {{- else }}
+  <span class="page-prev disabled">← Previous</span>
+  {{- end }}
+  <div class="page-numbers">
+    {{- $last := 0 -}}
+    {{- range $pag.Pagers }}
+      {{- $n := .PageNumber -}}
+      {{- if or (eq $n 1) (eq $n $pag.TotalPages) (and (ge $n (sub $pag.PageNumber 1)) (le $n (add $pag.PageNumber 1))) }}
+        {{- if gt (sub $n $last) 1 }}
+    <span class="page-ellipsis">…</span>
+        {{- end }}
+    <a href="{{ .URL }}" class="page-number{{ if eq $n $pag.PageNumber }} active{{ end }}"{{ if eq $n $pag.PageNumber }} aria-current="page"{{ end }}>{{ $n }}</a>
+        {{- $last = $n -}}
+      {{- end }}
+    {{- end }}
+  </div>
+  {{- if $pag.HasNext }}
+  <a href="{{ $pag.Next.URL }}" class="page-next" rel="next">Next →</a>
+  {{- else }}
+  <span class="page-next disabled">Next →</span>
+  {{- end }}
+</nav>
+{{- end }}

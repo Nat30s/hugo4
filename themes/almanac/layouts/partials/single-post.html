@@ -1,0 +1,49 @@
+{{- $showUpdates := true -}}
+{{- if isset .Params "updates" }}{{ $showUpdates = .Params.updates }}{{ end -}}
+{{- $showToc := .Params.toc | default false -}}
+{{- $cover := partial "cover-url.html" . -}}
+
+{{- $content := partial "page-content.html" (dict "page" . "toc" $showToc "updates" $showUpdates) -}}
+
+<article class="single-post">
+  <header class="single-header">
+    <p class="single-date">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+      {{- range first 1 (.GetTerms "category") }}
+      <span class="meta-sep">·</span> <a href="{{ .RelPermalink }}">{{ upper .LinkTitle }}</a>
+      {{- end }}
+      {{- with (.Params.author | default site.Params.author) }}
+      <span class="meta-sep">·</span> BY {{ upper . }}
+      {{- end }}
+    </p>
+    <h1 class="single-title">{{ .Title }}</h1>
+    {{- with .Description }}
+    <p class="single-excerpt">{{ . }}</p>
+    {{- end }}
+  </header>
+  {{- with $cover }}
+  <div class="single-cover">
+    <div class="container">
+      <img src="{{ . }}" alt="{{ $.Title }}">
+    </div>
+  </div>
+  {{- end }}
+  <div class="single-body">
+    {{ partial "share-side.html" . }}
+    <div class="post-content">
+      {{ $content | safeHTML }}
+    </div>
+  </div>
+  <div class="container-narrow">
+    {{- with .Params.tags }}
+    <div class="single-tags">
+      <span class="tags-label">Tags</span>
+      {{- range . }}
+      {{- $term := site.GetPage (printf "/tags/%s" (. | urlize)) }}
+      <a href="{{ with $term }}{{ .RelPermalink }}{{ else }}{{ printf "tags/%s/" (. | urlize) | relURL }}{{ end }}" class="tag-link">{{ . }}</a>
+      {{- end }}
+    </div>
+    {{- end }}
+    {{ partial "related-posts.html" . }}
+  </div>
+</article>
