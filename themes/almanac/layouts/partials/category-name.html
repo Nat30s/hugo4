@@ -1,4 +1,0 @@
-{{- /* Returns the post's category as plain text (first one if several), or "". */ -}}
-{{- $c := .Params.category -}}
-{{- if reflect.IsSlice $c -}}{{- $c = index $c 0 -}}{{- end -}}
-{{- return (string ($c | default "")) -}}
